@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/*
+ * SyncSpace — Forest & Stone design system
+ * Semantic tokens live in --ss-* variables. Tailwind utilities are mapped
+ * through @theme inline so the same classes work in both color schemes.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --ss-brand-forest: #1e6b62;
+  --ss-brand-deep-forest: #173b37;
+  --ss-brand-sage: #e5f1ed;
+  --ss-brand-copper: #c47c55;
+
+  /* Surfaces and text */
+  --ss-canvas: #f6f7f3;
+  --ss-surface: #ffffff;
+  --ss-surface-subtle: #eef1ec;
+  --ss-surface-muted: #e8ede7;
+  --ss-border: #e1e7e1;
+  --ss-border-strong: #c9d4cc;
+  --ss-text-primary: #1f2b28;
+  --ss-text-secondary: #52635d;
+  --ss-text-muted: #626f69;
+
+  /* Interactive */
+  --ss-primary: #1e6b62;
+  --ss-primary-hover: #18594f;
+  --ss-primary-active: #124a43;
+  --ss-primary-subtle: #e5f1ed;
+  --ss-copper: #c47c55;
+  --ss-focus-ring: rgb(30 107 98 / 24%);
+
+  /* Semantic backgrounds and foregrounds */
+  --ss-success-bg: #eaf4ee;
+  --ss-success-fg: #276749;
+  --ss-warning-bg: #f7f0de;
+  --ss-warning-fg: #8a5a16;
+  --ss-danger-bg: #fbeeed;
+  --ss-danger-fg: #a63845;
+  --ss-info-bg: #eaf1f8;
+  --ss-info-fg: #35658c;
+
+  /* Collaborative cursors — light */
+  --ss-cursor-1: #1e6b62;
+  --ss-cursor-2: #3568a8;
+  --ss-cursor-3: #a65331;
+  --ss-cursor-4: #a94360;
+  --ss-cursor-5: #4e6692;
+  --ss-cursor-6: #5c702f;
+  --ss-cursor-7: #855a91;
+  --ss-cursor-8: #216d78;
+
+  /* Shape and elevation */
+  --ss-radius-control: 8px;
+  --ss-radius-card: 12px;
+  --ss-radius-dialog: 14px;
+  --ss-shadow-panel: 0 1px 2px rgb(24 39 33 / 5%), 0 8px 24px rgb(24 39 33 / 4%);
+  --ss-shadow-popover: 0 12px 32px rgb(24 39 33 / 12%);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand remains recognizable, but interactive colors are softened. */
+  --ss-brand-forest: #75b8aa;
+  --ss-brand-deep-forest: #173b37;
+  --ss-brand-sage: #1d3832;
+  --ss-brand-copper: #d99a75;
+
+  /* Surfaces and text */
+  --ss-canvas: #121a18;
+  --ss-surface: #1a2421;
+  --ss-surface-subtle: #22302b;
+  --ss-surface-muted: #26352f;
+  --ss-border: #33423b;
+  --ss-border-strong: #46574f;
+  --ss-text-primary: #eff4f1;
+  --ss-text-secondary: #c0cdc6;
+  --ss-text-muted: #a0aea8;
+
+  /* Interactive */
+  --ss-primary: #75b8aa;
+  --ss-primary-hover: #8ac9bc;
+  --ss-primary-active: #5fa394;
+  --ss-primary-subtle: #1d3832;
+  --ss-copper: #d99a75;
+  --ss-focus-ring: rgb(117 184 170 / 28%);
+
+  /* Semantic backgrounds and foregrounds */
+  --ss-success-bg: #1d382d;
+  --ss-success-fg: #9dd6b2;
+  --ss-warning-bg: #342819;
+  --ss-warning-fg: #e6bd76;
+  --ss-danger-bg: #3b2025;
+  --ss-danger-fg: #f0a1a8;
+  --ss-info-bg: #1b2d3d;
+  --ss-info-fg: #8db9e5;
+
+  /* Collaborative cursors — dark */
+  --ss-cursor-1: #75b8aa;
+  --ss-cursor-2: #7fade8;
+  --ss-cursor-3: #e2a47d;
+  --ss-cursor-4: #e28ca5;
+  --ss-cursor-5: #9da6d8;
+  --ss-cursor-6: #b0c77a;
+  --ss-cursor-7: #c09acb;
+  --ss-cursor-8: #75c0c8;
+
+  --ss-shadow-panel: 0 1px 2px rgb(0 0 0 / 20%), 0 8px 24px rgb(0 0 0 / 14%);
+  --ss-shadow-popover: 0 12px 32px rgb(0 0 0 / 32%);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-canvas: var(--ss-canvas);
+  --color-surface: var(--ss-surface);
+  --color-surface-subtle: var(--ss-surface-subtle);
+  --color-surface-muted: var(--ss-surface-muted);
+  --color-border: var(--ss-border);
+  --color-border-strong: var(--ss-border-strong);
+  --color-text-primary: var(--ss-text-primary);
+  --color-text-secondary: var(--ss-text-secondary);
+  --color-text-muted: var(--ss-text-muted);
+  --color-primary: var(--ss-primary);
+  --color-primary-hover: var(--ss-primary-hover);
+  --color-primary-active: var(--ss-primary-active);
+  --color-primary-subtle: var(--ss-primary-subtle);
+  --color-copper: var(--ss-copper);
+  --color-success-bg: var(--ss-success-bg);
+  --color-success-fg: var(--ss-success-fg);
+  --color-warning-bg: var(--ss-warning-bg);
+  --color-warning-fg: var(--ss-warning-fg);
+  --color-danger-bg: var(--ss-danger-bg);
+  --color-danger-fg: var(--ss-danger-fg);
+  --color-info-bg: var(--ss-info-bg);
+  --color-info-fg: var(--ss-info-fg);
+
+  --radius-control: var(--ss-radius-control);
+  --radius-card: var(--ss-radius-card);
+  --radius-dialog: var(--ss-radius-dialog);
+  --shadow-panel: var(--ss-shadow-panel);
+  --shadow-popover: var(--ss-shadow-popover);
+}
+
+* {
+  border-color: var(--ss-border);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+html {
+  background: var(--ss-canvas);
+}
+
+body {
+  background: var(--ss-canvas);
+  color: var(--ss-text-primary);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgb(30 107 98 / 20%);
+  color: var(--ss-text-primary);
+}
+
+[data-theme="dark"] ::selection {
+  background: rgb(117 184 170 / 26%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ss-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ss-focus-ring);
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+::placeholder {
+  color: var(--ss-text-muted);
+  opacity: 0.8;
+}
+
+/* Subtle scrollbar that follows the active theme. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ss-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--ss-border-strong);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ss-text-muted);
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
