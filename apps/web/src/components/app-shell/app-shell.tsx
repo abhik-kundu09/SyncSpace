@@ -290,8 +290,8 @@ export function AppShell({ children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-canvas text-text-primary">
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <div className="min-h-screen min-w-0 overflow-x-clip bg-canvas text-text-primary">
+      <header className="sticky top-0 z-40 flex h-16 min-w-0 items-center justify-between gap-2 border-b border-border bg-surface/95 px-3 backdrop-blur sm:gap-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <button type="button" aria-label="Open navigation" onClick={() => setMobileOpen(true)} className="flex size-9 items-center justify-center rounded-control text-text-secondary hover:bg-surface-subtle lg:hidden">
             <Menu size={19} />
@@ -305,7 +305,7 @@ export function AppShell({ children }: AppShellProps) {
           </Link>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button type="button" onClick={() => setSearchOpen(true)} className="hidden h-9 w-48 items-center gap-2 rounded-control border border-border bg-surface-subtle/70 px-3 text-left text-xs text-text-muted transition hover:bg-surface-subtle md:flex lg:w-60">
             <Search size={15} /> <span className="flex-1">Search anything…</span><kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px]">Ctrl K</kbd>
           </button>
@@ -317,12 +317,12 @@ export function AppShell({ children }: AppShellProps) {
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1680px]">
+      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full min-w-0 max-w-[1680px]">
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[248px] shrink-0 border-r border-border bg-surface px-5 py-6 lg:block">
           <SidebarContent slug={slug} />
         </aside>
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-9">
-          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+        <main className="min-w-0 flex-1 overflow-x-clip px-3 py-5 sm:px-6 sm:py-8 lg:px-9">
+          <div className="mx-auto w-full min-w-0 max-w-[1440px]">{children}</div>
         </main>
       </div>
 
