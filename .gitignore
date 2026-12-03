@@ -28,3 +28,6 @@ apps/web-foundation-backup/
 
 # Temporary backup files
 *.bak
+
+# Local collaboration data
+apps/collaboration/data/

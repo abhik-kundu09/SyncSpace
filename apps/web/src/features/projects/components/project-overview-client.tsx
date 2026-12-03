@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, Columns3, ListTodo, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, Columns3, FileText, ListTodo, type LucideIcon } from "lucide-react";
 import { useDemoWorkspaceData } from "../demo-storage";
 import { getProjectProgress } from "../demo-data";
 import { TASK_STATUSES, getAssignee } from "../types";
@@ -32,7 +32,10 @@ export function ProjectOverviewClient({ workspaceSlug, projectId }: Props) {
           <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-[28px]">{project.name}</h1><span className="rounded-full bg-success-bg px-2.5 py-1 text-[11px] font-medium text-success-fg">{project.status === "ACTIVE" ? "Active" : "Archived"}</span></div>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">{project.description || "No project description yet."}</p>
         </div>
-        <Link href={`/w/${workspaceSlug}/projects/${projectId}/board`} className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-control bg-action px-4 text-sm font-semibold text-action-foreground hover:bg-action-hover sm:w-auto"><Columns3 size={16} /> Open task board <ArrowUpRight size={15} /></Link>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <Link href={`/w/${workspaceSlug}/projects/${projectId}/documents`} className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-control border border-border bg-surface px-4 text-sm font-semibold text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary sm:w-auto"><FileText size={16} /> Documents</Link>
+          <Link href={`/w/${workspaceSlug}/projects/${projectId}/board`} className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-control bg-action px-4 text-sm font-semibold text-action-foreground transition hover:bg-action-hover active:bg-action-active sm:w-auto"><Columns3 size={16} /> Open task board <ArrowUpRight size={15} /></Link>
+        </div>
       </div>
 
       <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

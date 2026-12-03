@@ -1,0 +1,19 @@
+.editorFrame {
+  min-width: 0;
+}
+
+.editorSurface {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.editorContent {
+  min-width: 0;
+  min-height: 540px;
+}
+
+@media (max-width: 640px) {
+  .editorContent {
+    min-height: 440px;
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "@/features/documents/components/collaborative-editor.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 
 const geistSans = Geist({

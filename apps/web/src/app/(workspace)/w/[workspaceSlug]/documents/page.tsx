@@ -1,13 +1,27 @@
-import { FileText, Search } from "lucide-react";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/app-shell/page-header";
-import { SectionPlaceholder } from "@/components/app-shell/section-placeholder";
+import { DocumentsPageClient } from "@/features/documents/components/documents-page-client";
 
-export default function DocumentsPage() {
+type PageProps = { params: Promise<{ workspaceSlug: string }> };
+
+export default function DocumentsPage({ params }: PageProps) {
   return (
-    <div>
-      <PageHeader eyebrow="Workspace" title="Documents" description="Project plans, architecture notes and shared engineering knowledge in one place." />
-      <div className="mb-5 flex max-w-md items-center gap-2 rounded-control border border-border bg-surface px-3 py-2.5 text-sm text-text-muted"><Search size={16} /> Search documents</div>
-      <SectionPlaceholder icon={FileText} title="Your document library is taking shape" description="Shared project documents will appear here. Open a project to create its first collaborative document." note="The TipTap + Yjs editor will be added after the application shell and workspace data layer." />
+    <Suspense fallback={<DocumentsPageFallback />}>
+      <DocumentsPageContent params={params} />
+    </Suspense>
+  );
+}
+
+async function DocumentsPageContent({ params }: PageProps) {
+  const { workspaceSlug } = await params;
+  return (
+    <div className="min-w-0">
+      <PageHeader eyebrow="Workspace" title="Documents" description="Technical plans, architecture notes and shared engineering knowledge." />
+      <DocumentsPageClient workspaceSlug={workspaceSlug} />
     </div>
   );
+}
+
+function DocumentsPageFallback() {
+  return <div className="h-64 animate-pulse rounded-card border border-border bg-surface" aria-label="Loading workspace documents" />;
 }
