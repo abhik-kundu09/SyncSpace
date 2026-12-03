@@ -45,7 +45,7 @@ export function ProjectDialog({ open, onClose, onCreate }: ProjectDialogProps) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="create-project-title" className="text-lg font-semibold text-text-primary">Create a project</h2>
-            <p className="mt-1 text-sm text-text-secondary">Give your team a place to organize its work.</p>
+            <p className="mt-1 text-sm text-text-secondary">Add a name and a short description for this project.</p>
           </div>
           <button type="button" aria-label="Close dialog" onClick={onClose} className="flex size-8 items-center justify-center rounded-control text-text-muted hover:bg-surface-subtle"><X size={18} /></button>
         </div>
@@ -60,7 +60,7 @@ export function ProjectDialog({ open, onClose, onCreate }: ProjectDialogProps) {
           </label>
           <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
             <button type="button" onClick={onClose} className="w-full rounded-control border border-border px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-subtle sm:w-auto">Cancel</button>
-            <button type="submit" disabled={!name.trim()} className="w-full rounded-control bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">Create project</button>
+            <button type="submit" disabled={!name.trim()} className="w-full rounded-control bg-action px-4 py-2 text-sm font-semibold text-action-foreground transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">Create project</button>
           </div>
         </form>
       </section>

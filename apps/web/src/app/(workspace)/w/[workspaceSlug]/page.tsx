@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, type FormEvent } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -76,7 +76,7 @@ function CreateProjectDialog({ onClose, onCreate }: { onClose: () => void; onCre
         <textarea id="project-description" rows={3} maxLength={180} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What is the team building?" className="mt-2 w-full resize-none rounded-control border border-border bg-canvas px-3 py-2.5 text-sm text-text-primary outline-none transition placeholder:text-text-muted focus:border-primary focus:ring-4 focus:ring-[var(--ss-focus-ring)]" />
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="h-10 rounded-control border border-border px-4 text-sm font-medium text-text-secondary hover:bg-surface-subtle">Cancel</button>
-          <button type="submit" disabled={!name.trim()} className="inline-flex h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-medium text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"><Plus size={16} /> Create project</button>
+          <button type="submit" disabled={!name.trim()} className="inline-flex h-10 items-center gap-2 rounded-control bg-action px-4 text-sm font-medium text-action-foreground transition hover:bg-action-hover active:bg-action-active disabled:cursor-not-allowed disabled:opacity-50"><Plus size={16} /> Create project</button>
         </div>
         <p className="mt-4 text-[11px] text-text-muted">Demo interaction only. Project data is held in local page state until the API is connected.</p>
       </form>
@@ -102,7 +102,7 @@ export default function WorkspaceOverviewPage() {
         eyebrow="Workspace overview"
         title="Good to have you back"
         description="Here's what's happening across your workspace."
-        actions={<button type="button" onClick={() => setDialogOpen(true)} className="inline-flex h-10 items-center justify-center gap-2 rounded-control bg-primary px-4 text-sm font-medium text-white shadow-sm transition hover:bg-primary-hover active:bg-primary-active"><Plus size={16} /> New project</button>}
+        actions={<button type="button" onClick={() => setDialogOpen(true)} className="inline-flex h-10 items-center justify-center gap-2 rounded-control bg-action px-4 text-sm font-medium text-action-foreground shadow-sm transition hover:bg-action-hover active:bg-action-active"><Plus size={16} /> New project</button>}
       />
 
       <section aria-label="Workspace statistics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -123,25 +123,34 @@ export default function WorkspaceOverviewPage() {
           </div>
           <div className="mt-6 space-y-6">
             {projects.map((project) => (
-              <article key={project.id} className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-text-primary">{project.name}</h3>
-                    <p className="mt-1 text-xs text-text-muted">{project.description}</p>
+              <Link
+                key={project.id}
+                href={`/w/${workspaceSlug}/projects/${project.id}`}
+                aria-label={`Open ${project.name} project`}
+                className="group block rounded-xl outline-none transition-colors hover:bg-surface-subtle/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              >
+                <article className="space-y-3 rounded-xl p-3 -mx-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-text-primary transition-colors group-hover:text-primary">{project.name}</h3>
+                      <p className="mt-1 text-xs text-text-muted">{project.description}</p>
+                    </div>
+                    <span aria-hidden="true" className="shrink-0 rounded-md p-1.5 text-text-muted transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary">
+                      <ArrowUpRight size={15} />
+                    </span>
                   </div>
-                  <Link href={`/w/${workspaceSlug}/projects`} aria-label={`Open ${project.name}`} className="rounded-md p-1.5 text-text-muted hover:bg-surface-subtle hover:text-text-primary"><ArrowUpRight size={15} /></Link>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${project.progress}%` }} /></div>
-                  <span className="w-9 text-right text-xs tabular-nums text-text-secondary">{project.progress}%</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <p className="text-xs text-text-muted">{project.completed} / {project.total} tasks</p>
-                  <div className="flex -space-x-2">
-                    {project.people.map((person, index) => <span key={`${project.id}-${person}`} title={person} className={`flex size-7 items-center justify-center rounded-full border-2 border-surface text-[9px] font-semibold ${index % 2 === 0 ? "bg-[#E2ECE6] text-[#28594D]" : "bg-[#E6EEF8] text-[#35658C]"}`}>{person}</span>)}
+                  <div className="flex items-center gap-3">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${project.progress}%` }} /></div>
+                    <span className="w-9 shrink-0 text-right text-xs tabular-nums text-text-secondary">{project.progress}%</span>
                   </div>
-                </div>
-              </article>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs text-text-muted">{project.completed} / {project.total} tasks</p>
+                    <div className="flex shrink-0 -space-x-2">
+                      {project.people.map((person, index) => <span key={`${project.id}-${person}`} title={person} className={`flex size-7 items-center justify-center rounded-full border-2 border-surface text-[9px] font-semibold ${index % 2 === 0 ? "bg-[#E2ECE6] text-[#28594D]" : "bg-[#E6EEF8] text-[#35658C]"}`}>{person}</span>)}
+                    </div>
+                  </div>
+                </article>
+              </Link>
             ))}
           </div>
         </section>
@@ -176,8 +185,9 @@ export default function WorkspaceOverviewPage() {
         </section>
       </div>
 
-      <p className="border-t border-border pt-4 text-xs text-text-muted">SyncSpace · Sample workspace data · Backend integration not connected yet</p>
+      <p className="border-t border-border pt-4 text-xs text-text-muted">SyncSpace Â· Sample workspace data Â· Backend integration not connected yet</p>
       {dialogOpen && <CreateProjectDialog onClose={() => setDialogOpen(false)} onCreate={createProject} />}
     </div>
   );
 }
+

@@ -86,7 +86,7 @@ export default function DesignPreviewPage() {
               <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[28px]">Good to have you back</h1>
               <p className="mt-2 text-sm text-text-secondary">Here&apos;s what&apos;s happening across your workspace.</p>
             </div>
-            <button className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-control bg-primary px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-hover active:bg-primary-active">
+            <button className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-control bg-action px-4 text-sm font-medium text-action-foreground shadow-sm hover:bg-action-hover active:bg-action-active">
               <Plus size={16} /> New project
             </button>
           </div>

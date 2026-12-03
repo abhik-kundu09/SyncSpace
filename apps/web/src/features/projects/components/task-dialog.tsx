@@ -66,7 +66,7 @@ export function TaskDialog({ open, task, defaultStatus = "TODO", onClose, onSave
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="task-dialog-title" className="text-lg font-semibold text-text-primary">{task ? "Edit task" : "Create a task"}</h2>
-            <p className="mt-1 text-sm text-text-secondary">Keep the next piece of work clear and actionable.</p>
+            <p className="mt-1 text-sm text-text-secondary">Add the details your team needs to get started.</p>
           </div>
           <button type="button" aria-label="Close dialog" onClick={onClose} className="flex size-8 items-center justify-center rounded-control text-text-muted hover:bg-surface-subtle"><X size={18} /></button>
         </div>
@@ -111,7 +111,7 @@ export function TaskDialog({ open, task, defaultStatus = "TODO", onClose, onSave
             <div>{task && onDelete && <button type="button" onClick={() => { onDelete(task.id); onClose(); }} className="inline-flex items-center gap-2 rounded-control px-2 py-2 text-sm font-medium text-danger-fg hover:bg-danger-bg"><Trash2 size={15} /> Delete task</button>}</div>
             <div className="flex w-full gap-2 sm:w-auto">
               <button type="button" onClick={onClose} className="flex-1 rounded-control border border-border px-4 py-2 text-sm font-medium text-text-secondary hover:bg-surface-subtle sm:flex-none">Cancel</button>
-              <button type="submit" disabled={!values.title.trim()} className="flex-1 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">{task ? "Save changes" : "Create task"}</button>
+              <button type="submit" disabled={!values.title.trim()} className="flex-1 rounded-control bg-action px-4 py-2 text-sm font-semibold text-action-foreground hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">{task ? "Save changes" : "Create task"}</button>
             </div>
           </div>
         </form>

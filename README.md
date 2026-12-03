@@ -2,9 +2,9 @@
 
 **Work together. Stay in sync.**
 
-SyncSpace is a collaborative workspace concept for software engineering teams. It brings project planning, task tracking, shared technical documentation and team activity into one place, with real-time collaborative editing as its central engineering capability.
+SyncSpace is a collaborative workspace for software engineering teams. It brings project organization, Kanban task management, team visibility and shared technical documentation into one focused workspace. Its long-term technical centerpiece is real-time collaborative document editing powered by Yjs.
 
-> **Project status: Early development / pre-alpha.** The current repository contains the Next.js frontend foundation and a demo application shell. Backend APIs, persistent database storage, authentication, and live Yjs collaboration are planned but are not implemented yet. This README documents both the working frontend and the intended system architecture; planned capabilities are labelled accordingly.
+> **Project status: Frontend MVP in progress (pre-alpha).** The current application is a working Next.js frontend with a Forest & Stone design system, responsive workspace shell, project and task workflows, a members directory, and browser-local demo persistence. The Express API, PostgreSQL/Prisma backend, authentication, shared multi-user data, and Yjs/Hocuspocus collaboration service are planned and are not yet implemented. This README distinguishes working frontend behavior from the target architecture.
 
 ---
 
@@ -12,21 +12,21 @@ SyncSpace is a collaborative workspace concept for software engineering teams. I
 
 - [Product overview](#product-overview)
 - [Current implementation status](#current-implementation-status)
-- [Product scope](#product-scope)
+- [Features](#features)
 - [Technology stack](#technology-stack)
 - [Design system](#design-system)
-- [System architecture](#system-architecture)
-- [Real-time collaboration design](#real-time-collaboration-design)
-- [Database design](#database-design)
-- [API design](#api-design)
-- [Authorization and security](#authorization-and-security)
+- [Application architecture](#application-architecture)
+- [Planned real-time collaboration](#planned-real-time-collaboration)
+- [Planned database design](#planned-database-design)
+- [Planned API](#planned-api)
+- [Security and authorization](#security-and-authorization)
 - [Repository structure](#repository-structure)
 - [Getting started](#getting-started)
-- [Environment configuration](#environment-configuration)
-- [Testing strategy](#testing-strategy)
-- [Deployment strategy](#deployment-strategy)
-- [Development roadmap](#development-roadmap)
-- [Engineering principles](#engineering-principles)
+- [Local persistence](#local-persistence)
+- [Responsive design](#responsive-design)
+- [Testing](#testing)
+- [Deployment direction](#deployment-direction)
+- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -34,101 +34,126 @@ SyncSpace is a collaborative workspace concept for software engineering teams. I
 
 ## Product overview
 
-Engineering teams often spread project information across documents, task boards, chat applications and spreadsheets. This fragmentation can make it difficult to understand project progress, find decisions, coordinate work and keep documentation current.
+Engineering teams often spread project information across documents, task boards, chat applications and spreadsheets. This fragmentation makes it harder to understand progress, find decisions, coordinate work and keep technical documentation current.
 
 SyncSpace aims to provide one shared environment where an engineering team can:
 
-- Create workspaces and invite teammates.
-- Organize work into projects.
-- Plan and track tasks on a Kanban board.
+- Organize work into workspaces and projects.
+- Create, assign, prioritize and track tasks on a Kanban board.
+- See project progress and recent workspace activity.
+- Find teammates and understand their workspace roles.
 - Write and edit technical documents together.
-- Discuss document sections through comment threads.
-- See workspace activity and notifications.
-- Understand who is working on what.
+- See collaborator presence, comments and document changes as they happen.
 
 ### Target users
 
 The initial audience is small software engineering teams, including:
 
-- Student project teams.
+- Student software project teams.
 - Hackathon teams.
 - Open-source contributor groups.
 - Small startup engineering teams.
 
-The initial product is designed around teams of approximately 2–10 members. This is a product-design target, not a tested capacity claim.
+The first product iteration is designed around small teams of approximately 2–10 members. This is a product-design target, not a tested capacity claim.
 
 ### Product principles
 
 1. **One source of truth:** project information should live with the project.
-2. **Collaboration first:** team members should see relevant changes without manually refreshing.
+2. **Collaboration first:** relevant team changes should be visible without manual refreshes.
 3. **Reliable editing:** concurrent document changes must not silently overwrite one another.
-4. **Clear permissions:** every workspace resource must be protected by server-side authorization.
-5. **Focused UX:** the interface should stay calm, readable and useful rather than becoming a collection of decorative dashboards.
+4. **Clear permissions:** every shared resource must be protected by server-side authorization.
+5. **Calm UX:** the interface should be simple, readable and predictable—not overloaded with decorative dashboards.
 
 ---
 
 ## Current implementation status
 
-The project is being developed incrementally. The following distinction is intentional: a visible demo interaction is not the same as a production-backed feature.
+The current milestone is a frontend-first MVP. Interactive demo behavior should not be confused with a production backend or shared multi-user persistence.
 
-| Area | Current status | Notes |
+| Area | Status | Current behavior |
 |---|---|---|
-| Next.js frontend foundation | Implemented | App Router and TypeScript application is running locally. |
-| Forest & Stone design tokens | Implemented | Semantic light/dark color tokens are in the global stylesheet. |
-| Theme switching | Implemented | Light, dark and system theme support through `next-themes`. |
-| Workspace application shell | Implemented | Responsive navigation, workspace switcher and top bar use demo content. |
-| Workspace overview | Demo | Dashboard cards and activity are illustrative data. |
-| Workspace switching | Demo | Switcher navigates between predefined demo workspaces. |
-| Search / command palette | Demo | Frontend navigation interaction; no server search. |
-| Notifications | Demo | Local sample notifications and read state; no delivery service. |
-| Create project dialog | Demo | Updates local React state only; no API or database write. |
-| Project / documents / activity / members / settings routes | Placeholder or demo | UI routes exist, but data and actions are not backend-connected. |
+| Next.js application | Implemented | Next.js App Router application runs locally. |
+| Forest & Stone design system | Implemented | Semantic light/dark tokens are defined in the global stylesheet. |
+| Theme switching | Implemented | Light, dark and system theme selection; mobile theme control is available. |
+| Workspace application shell | Implemented | Responsive sidebar, workspace navigation, top bar, profile and notification UI. |
+| Workspace dashboard | Implemented (demo data) | Statistics, recent activity and recent project cards. |
+| Recent project navigation | Implemented | Clicking the project card opens its corresponding project overview. |
+| Project directory | Implemented (demo data) | Create, search, archive and restore project interactions. |
+| Project overview | Implemented (demo data) | Project summary and task/progress information. |
+| Kanban task board | Implemented (demo data) | Four statuses, task creation/editing, assignee, priority, due date, filtering and drag-and-drop. |
+| Browser-local persistence | Implemented | Demo project/task changes persist in the same browser using local storage. This is not shared between users or devices. |
+| Responsive project UI | Implemented | Mobile/tablet layout refinements, horizontally scrollable Kanban columns and mobile-friendly dialogs. |
+| Workspace members directory | Implemented (illustrative data) | Member cards/list, roles, search and filtering. Contributor records are not yet backed by real accounts. |
+| Activity and notifications | Demo UI | Illustrative activity and notification content; no server event delivery. |
+| Documents route | Placeholder | Route exists; collaborative editor is not yet implemented. |
 | Authentication and sessions | Planned | Not yet implemented. |
 | Express REST API | Planned | Not yet implemented. |
-| PostgreSQL and Prisma persistence | Planned | Not yet implemented. |
-| Yjs + Hocuspocus collaborative editing | Planned | Not yet implemented. |
-| Socket.IO application events | Planned | Not yet implemented. |
-| Redis | Planned | Not yet implemented. |
-| Automated test suite | Planned | Test infrastructure and coverage are future work. |
+| PostgreSQL and Prisma | Planned | Not yet implemented. |
+| Shared workspace data and RBAC enforcement | Planned | Current frontend role/member examples are illustrative only. |
+| TipTap + Yjs + Hocuspocus | Planned | Real-time document editing is not yet implemented. |
+| Socket.IO + Redis events | Planned | Not yet implemented. |
+| Automated test suite | Planned | Manual frontend checks have been performed; automated coverage is future work. |
 
-**Current working routes** (sample workspace slug: `smart-campus-ai`):
+### Current routes
 
-- `/design-preview` — design-system preview.
-- `/w/smart-campus-ai` — workspace overview demo.
-- `/w/smart-campus-ai/projects` — project directory demo.
-- `/w/smart-campus-ai/documents` — documents placeholder.
-- `/w/smart-campus-ai/activity` — activity placeholder.
-- `/w/smart-campus-ai/members` — members placeholder.
-- `/w/smart-campus-ai/settings` — settings placeholder.
+The sample workspace slug used in the frontend demo is `smart-campus-ai`.
+
+| Route | Purpose | Status |
+|---|---|---|
+| `/design-preview` | Design system preview | Working |
+| `/w/smart-campus-ai` | Workspace overview | Working |
+| `/w/smart-campus-ai/projects` | Project directory | Working |
+| `/w/smart-campus-ai/projects/syncspace` | Project overview | Working |
+| `/w/smart-campus-ai/projects/syncspace/board` | Kanban board | Working |
+| `/w/smart-campus-ai/members` | Team members directory | Working |
+| `/w/smart-campus-ai/activity` | Activity view | Demo / placeholder data |
+| `/w/smart-campus-ai/documents` | Documents area | Placeholder |
+| `/w/smart-campus-ai/settings` | Workspace settings | Placeholder / demo |
 
 ---
 
-## Product scope
+## Features
 
-### Planned MVP modules
+### Workspace experience
 
-| Module | Planned capabilities |
-|---|---|
-| Workspace management | Create workspaces, invite members, switch workspaces, manage roles. |
-| Project management | Create, edit and archive projects within a workspace. |
-| Task management | Create tasks, assign teammates, set priority and due dates, move tasks across statuses. |
-| Collaborative documents | Rich-text documents with concurrent editing, presence and cursor awareness. |
-| Comments | Document comment threads, replies and resolution. |
-| Notifications | In-app notifications for relevant workspace events. |
-| Activity | Workspace timeline of project, task, document and membership events. |
-| Version history | Stored document snapshots and controlled restore workflow. |
+- Responsive navigation and workspace shell.
+- Workspace switcher with sample workspaces.
+- Overview statistics and recent activity.
+- Search and notification interface.
+- Profile menu and theme preferences.
 
-### Out of scope for the first release
+### Project management
 
-- Video or voice calls.
-- Full Slack-style chat.
-- Native mobile applications.
-- Enterprise billing and subscription management.
-- Complex Gantt charts and resource planning.
-- Autonomous AI agents or automatic code changes.
-- GitHub issue / pull-request integration.
+- Project directory with search.
+- Create projects with a name and description.
+- Archive and restore projects.
+- Open the project overview by selecting the project card.
+- Display project progress and summary information.
 
-These may be considered after the core workspace and collaboration workflows are reliable.
+### Task management
+
+- Four task statuses: `To Do`, `In Progress`, `In Review` and `Done`.
+- Create and edit tasks.
+- Set task priority, assignee and due date.
+- Move tasks between columns using drag-and-drop.
+- Filter tasks by priority.
+- Persist demo changes in browser local storage.
+
+### Team directory
+
+- Workspace members view.
+- Illustrative member names, avatars, emails and roles.
+- Search and filters for the sample directory.
+- Online/presence indicators are demo presentation data, not live presence yet.
+
+### UI and accessibility details
+
+- Light, dark and system themes.
+- Mobile-friendly navigation and notification popover.
+- Responsive project cards, forms and dialogs.
+- Horizontal scrolling within the Kanban board on narrow screens.
+- Keyboard focus indicators and semantic controls where applicable.
+- Forest-themed primary action buttons, with softer action fills in dark mode.
 
 ---
 
@@ -146,37 +171,38 @@ The stack below separates technologies already used by the frontend from the pro
 | [Tailwind CSS](https://tailwindcss.com/) v4 | Utility styling and design tokens. |
 | [next-themes](https://github.com/pacocoursey/next-themes) | Light, dark and system theme handling. |
 | [Lucide React](https://lucide.dev/) | Interface icons. |
-| Geist / Geist Mono | Primary UI and monospace typography through `next/font`. |
-| pnpm | Package management for the frontend. |
+| Geist / Geist Mono | UI and monospace typography through `next/font`. |
+| pnpm | Package manager and local development scripts. |
+| Browser `localStorage` | Local demo persistence for project/task changes. |
 
-### Planned application and backend stack
+### Planned backend and collaboration stack
 
 | Technology | Planned responsibility |
 |---|---|
 | Node.js | Backend runtime. |
-| Express | Versioned REST API and application business logic. |
+| Express | Versioned REST API and business logic. |
 | Better Auth | Authentication and session management. |
-| PostgreSQL | Persistent relational data. |
-| Prisma ORM | Database schema, migrations and typed data access. |
+| PostgreSQL | Persistent relational data and shared workspace records. |
+| Prisma ORM | Database schema, migrations and typed access. |
 | Zod | Request and input validation. |
 | TanStack Query | Frontend server-state fetching, caching and invalidation. |
-| Socket.IO | Real-time application events such as task updates and notifications. |
-| Redis | Pub/Sub and cross-instance Socket.IO event distribution; caching or job coordination where needed. |
-| TipTap | Rich-text editing interface. |
+| TipTap | Rich-text editor interface. |
 | Yjs | CRDT-based concurrent document state and awareness. |
 | Hocuspocus | WebSocket collaboration server for Yjs documents. |
+| Socket.IO | Application-level events such as task updates and notifications. |
+| Redis | Pub/Sub and cross-instance Socket.IO event distribution. |
 | Vitest | Unit and service-level tests. |
 | Playwright | Browser end-to-end tests. |
 | Docker | Reproducible local and deployment environments. |
 | Vercel + container hosting | Proposed frontend and persistent backend deployment. |
 
-> The planned stack is the target architecture, not a statement that these packages or services are already integrated. Package versions will be selected and pinned when each implementation milestone begins.
+> The planned stack is the target architecture, not a claim that those services are already integrated. Versions and package choices will be confirmed when each implementation milestone begins.
 
 ---
 
 ## Design system
 
-SyncSpace uses the **Forest & Stone** visual identity: minimal, calm, warm and engineering-focused. Both light and dark themes are first-class experiences.
+SyncSpace uses the **Forest & Stone** visual identity: minimal, calm, warm and engineering-focused. Light and dark modes are both first-class experiences.
 
 ### Brand palette
 
@@ -187,7 +213,7 @@ SyncSpace uses the **Forest & Stone** visual identity: minimal, calm, warm and e
 | Soft Sage | `#E5F1ED` | Selected navigation and subtle brand surfaces. |
 | Muted Copper | `#C47C55` | Restrained highlights and decorative accents. |
 
-### Light theme tokens
+### Light theme
 
 | Token | Hex |
 |---|---|
@@ -204,8 +230,9 @@ SyncSpace uses the **Forest & Stone** visual identity: minimal, calm, warm and e
 | Primary hover | `#18594F` |
 | Primary active | `#124A43` |
 | Primary subtle | `#E5F1ED` |
+| Primary action | `#1E6B62` |
 
-### Dark theme tokens
+### Dark theme
 
 | Token | Hex |
 |---|---|
@@ -222,10 +249,16 @@ SyncSpace uses the **Forest & Stone** visual identity: minimal, calm, warm and e
 | Primary hover | `#8AC9BC` |
 | Primary active | `#5FA394` |
 | Primary subtle | `#1D3832` |
+| Primary action | `#385F55` |
+| Action hover | `#42695F` |
+| Action active | `#2D5149` |
+| Action foreground | `#F1F5F2` |
+
+Filled primary buttons should use the semantic `action` tokens (`bg-action`, `hover:bg-action-hover`, `active:bg-action-active`) rather than the brighter `primary` token. This keeps dark-mode actions softer while preserving the brighter forest accent for links, icons and focus states.
 
 ### Semantic colors
 
-| Meaning | Light background / text | Dark background / text |
+| Meaning | Light background / foreground | Dark background / foreground |
 |---|---|---|
 | Success | `#EAF4EE` / `#276749` | `#1D382D` / `#9DD6B2` |
 | Warning | `#F7F0DE` / `#8A5A16` | `#342819` / `#E6BD76` |
@@ -237,14 +270,12 @@ SyncSpace uses the **Forest & Stone** visual identity: minimal, calm, warm and e
 - **Geist Sans:** UI labels, headings and body text.
 - **Geist Mono:** code and technical identifiers.
 - 4px base spacing scale.
-- Rounded controls (approximately 8px), cards (10–12px) and modals (14px).
+- Rounded controls (approximately 8px), cards (10–12px) and dialogs (14px).
 - Subtle borders and restrained shadows.
-- Forest teal for primary actions; copper is an occasional accent, not a status color.
-- Light and dark themes must preserve semantic meaning and readability.
+- Muted copper is an occasional accent, not a status color.
+- Both themes should preserve semantic meaning and readability.
 
 ### Collaborative cursor colors (planned)
-
-Each collaborator will receive a distinct, stable cursor color within a document session. The palette adapts for theme contrast.
 
 | Collaborator | Light | Dark |
 |---|---|---|
@@ -259,30 +290,40 @@ Each collaborator will receive a distinct, stable cursor color within a document
 
 ---
 
-## System architecture
+## Application architecture
+
+### Current architecture
+
+The current milestone is a client-side Next.js frontend. Project and task demo state is stored in the browser; there is no server-side shared source of truth yet.
+
+```mermaid
+flowchart TB
+    U[User browser]
+    U --> N[Next.js App Router]
+    N --> UI[Workspace shell and feature components]
+    UI --> THEME[Forest & Stone theme tokens]
+    UI --> LOCAL[Browser localStorage demo state]
+```
 
 ### Target architecture
 
-The intended architecture is a **modular monolith for core business operations plus a dedicated collaboration service**. This keeps domain boundaries clear without introducing unnecessary microservice complexity during the MVP.
+The intended production architecture is a **modular monolith for core business operations plus a dedicated collaboration service**. This provides clear domain boundaries without introducing unnecessary microservice complexity during the MVP.
 
 ```mermaid
 flowchart TB
     B[Browser / Next.js client]
-
     B -->|HTTPS / REST| API[Express API]
     B <-->|WebSocket / Yjs sync| H[Hocuspocus collaboration server]
     B <-->|Socket.IO events| API
-
     API --> AUTH[Better Auth]
     API --> DB[(PostgreSQL)]
     API <--> R[(Redis)]
     H --> DB
     H -. optional multi-instance coordination .-> R
-
     DB --- DATA[Users, workspaces, projects, tasks, comments, document state]
 ```
 
-### Service responsibilities
+### Planned service responsibilities
 
 | Service | Responsibility |
 |---|---|
@@ -295,15 +336,13 @@ flowchart TB
 
 ### Communication boundaries
 
-SyncSpace intentionally separates three communication paths:
-
 1. **REST API:** workspace, project, task, membership, comment and notification operations.
 2. **Hocuspocus + Yjs WebSocket:** collaborative document updates, document synchronization, cursor positions and editor awareness.
 3. **Socket.IO:** application-level events such as task changes, comment notifications and activity updates.
 
 Document keystrokes will not be sent through Socket.IO. Yjs/Hocuspocus owns document synchronization; Socket.IO handles other application events.
 
-### Application event flow
+### Planned application event flow
 
 ```mermaid
 sequenceDiagram
@@ -312,7 +351,6 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant R as Redis / Socket.IO adapter
     participant T as Teammate browser
-
     U->>API: Update task
     API->>API: Authenticate and authorize
     API->>DB: Validate and persist change
@@ -322,11 +360,11 @@ sequenceDiagram
     T->>T: Update task interface
 ```
 
-The server should commit the business-data change before broadcasting the corresponding event. The database remains the source of truth.
+The production server should commit business-data changes before broadcasting the corresponding event. PostgreSQL remains the source of truth.
 
 ---
 
-## Real-time collaboration design
+## Planned real-time collaboration
 
 Real-time document editing is the primary technical differentiator planned for SyncSpace.
 
@@ -346,46 +384,33 @@ sequenceDiagram
     participant H as Hocuspocus
     participant DB as PostgreSQL
     participant B as User B
-
     A->>H: Connect to authorized document room
     H->>DB: Load persisted Yjs state
     DB-->>H: Binary document state
     H-->>A: Synchronize document
-
     B->>H: Connect to same document room
     H-->>B: Synchronize current state
-
     A->>H: Send Yjs update
     H-->>B: Broadcast update
     B->>B: Apply update to local Yjs document
-
     A->>H: Publish awareness / cursor update
     H-->>B: Broadcast awareness
-
     H->>DB: Persist updated binary state
 ```
 
-### Persistence rules
+### Planned persistence rules
 
 - Persist encoded Yjs state as binary data, not by repeatedly converting it to plain JSON and reconstructing a CRDT document.
-- Use debounced persistence where appropriate, while ensuring the server can acknowledge durable storage.
-- Keep document metadata separate from the binary collaboration state.
-- A successful WebSocket connection alone must not be treated as proof that edits are durably saved.
-- Version restore must be a controlled operation that resynchronizes connected clients; do not replace an active document state without a defined recovery procedure.
+- Use debounced persistence where appropriate while ensuring the server can acknowledge durable storage.
+- Keep document metadata separate from binary collaboration state.
+- A successful WebSocket connection alone is not proof that edits are durably saved.
+- Version restore must be a controlled operation that resynchronizes connected clients.
 
-### Planned collaboration behavior
-
-- Multiple users can edit one document concurrently.
-- Concurrent edits merge without last-write-wins overwrites.
-- Cursor and selection presence is visible to collaborators.
-- Viewers can connect read-only.
-- Temporary disconnects trigger reconnection and state synchronization.
-- Document state survives service restarts after successful persistence.
-- The first planned load test target is 10 concurrent editor clients; this is a target to verify, not a measured capacity result.
+Planned collaboration targets include concurrent editing, cursor presence, read-only viewers, reconnection and document recovery after service restarts. A first load-test target is 10 concurrent editor clients; this is a target to verify, not a measured capacity result.
 
 ---
 
-## Database design
+## Planned database design
 
 PostgreSQL is the planned relational source of truth. Prisma will define models, relations, constraints and migrations.
 
@@ -434,110 +459,90 @@ erDiagram
 
 **Workspace**
 
-- `id` (UUID, primary key)
-- `name`, `slug`, `description`
-- `ownerId` (user reference)
-- `createdAt`, `updatedAt`
+- `id` (UUID primary key), `name`, `slug`, `description`.
+- `ownerId` (user reference), `createdAt`, `updatedAt`.
 - Unique workspace slug.
 
 **WorkspaceMember**
 
-- `workspaceId`, `userId`
-- `role` (`OWNER`, `ADMIN`, `MEMBER`, `VIEWER`)
-- `joinedAt`
+- `workspaceId`, `userId`, `role` (`OWNER`, `ADMIN`, `MEMBER`, `VIEWER`), `joinedAt`.
 - Composite uniqueness on `(workspaceId, userId)`.
 
 **WorkspaceInvite**
 
-- `id`, `workspaceId`, optional `invitedEmail`
-- `tokenHash` (never store the raw invitation token)
-- `role`, `expiresAt`, `acceptedAt`, `createdAt`.
+- `id`, `workspaceId`, optional `invitedEmail`, `tokenHash`, `role`, `expiresAt`, `acceptedAt`, `createdAt`.
+- Store only a hash of the invitation token.
 
 **Project**
 
-- `id`, `workspaceId`, `name`, `slug`, `description`
-- `status` (`ACTIVE`, `ARCHIVED`)
-- `createdById`, `createdAt`, `updatedAt`
+- `id`, `workspaceId`, `name`, `slug`, `description`.
+- `status` (`ACTIVE`, `ARCHIVED`), `createdById`, `createdAt`, `updatedAt`.
 - Unique `(workspaceId, slug)`.
 
 **Task**
 
-- `id`, `projectId`, `title`, `description`
-- `status` (`TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`)
-- `priority` (`LOW`, `MEDIUM`, `HIGH`, `URGENT`)
-- `assigneeId` (nullable), `createdById`
-- `dueAt` (nullable), `position`, `createdAt`, `updatedAt`.
+- `id`, `projectId`, `title`, `description`.
+- `status` (`TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`).
+- `priority` (`LOW`, `MEDIUM`, `HIGH`, `URGENT`).
+- Nullable `assigneeId`, `createdById`, nullable `dueAt`, `position`, timestamps.
 
 **Document**
 
-- `id`, `projectId`, `title`
-- `createdById`, `lastEditedById`
-- `createdAt`, `updatedAt`.
+- `id`, `projectId`, `title`, `createdById`, `lastEditedById`, timestamps.
 
 **YjsDocumentState**
 
-- `documentId` (primary key and document reference)
-- `state` (`BYTEA` binary Yjs state)
-- `updatedAt`.
+- `documentId` (primary key and document reference), `state` (`BYTEA`), `updatedAt`.
 
 **DocumentVersion**
 
-- `id`, `documentId`, `versionNumber`
-- `snapshot` (`BYTEA`)
-- `createdById`, optional `label`, `createdAt`
+- `id`, `documentId`, `versionNumber`, `snapshot` (`BYTEA`), `createdById`, optional `label`, `createdAt`.
 - Unique `(documentId, versionNumber)`.
 
 **DocumentCommentThread**
 
-- `id`, `documentId`, `authorId`
-- `anchorData` (`JSONB`, including relative-position information and contextual text)
-- `resolvedAt`, `resolvedById`, `createdAt`.
+- `id`, `documentId`, `authorId`, `anchorData` (`JSONB`), `resolvedAt`, `resolvedById`, `createdAt`.
 
 **DocumentComment**
 
-- `id`, `threadId`, `authorId`, `body`
-- `createdAt`, `updatedAt`.
+- `id`, `threadId`, `authorId`, `body`, timestamps.
 
 **Notification**
 
-- `id`, `recipientId`, optional `actorId`, `workspaceId`
-- `type`, `payload` (`JSONB`), `readAt`, `createdAt`.
+- `id`, `recipientId`, optional `actorId`, `workspaceId`, `type`, `payload` (`JSONB`), `readAt`, `createdAt`.
 
 **ActivityEvent**
 
-- `id`, `workspaceId`, optional `actorId`
-- `entityType`, `entityId`, `action`
-- `metadata` (`JSONB`), `createdAt`.
+- `id`, `workspaceId`, optional `actorId`, `entityType`, `entityId`, `action`, `metadata` (`JSONB`), `createdAt`.
 
-### Indexing and integrity plan
+### Integrity and indexing plan
 
 - Index foreign keys and frequent filters.
 - Index tasks by `(projectId, status)` and by `assigneeId` / `dueAt` where useful.
-- Enforce workspace membership uniqueness.
-- Enforce project slug uniqueness within a workspace.
+- Enforce workspace membership uniqueness and project slug uniqueness within a workspace.
 - Use transactions for multi-row operations.
 - Store timestamps in UTC.
-- Use explicit delete behavior and foreign-key constraints.
-- Treat activity records as append-only application history.
+- Define explicit foreign-key delete behavior.
+- Treat activity records as append-only history.
 
 > This is the proposed data model. The Prisma schema and database migrations have not yet been implemented.
 
 ---
 
-## API design
+## Planned API
 
-The planned REST API is versioned under `/api/v1`. All endpoints below are design contracts and are **not yet implemented**.
+The planned REST API is versioned under `/api/v1`. The routes below are **design contracts and are not yet implemented**.
 
 ### Authentication
 
-Authentication and session endpoints will be provided by the Better Auth integration. The intended client operations are:
+Authentication and session endpoints will be provided by the Better Auth integration.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/api/auth/sign-up/email` | Register with email and password. |
 | POST | `/api/auth/sign-in/email` | Sign in. |
 | POST | `/api/auth/sign-out` | Sign out. |
-| GET | `/api/auth/get-session` | Retrieve current session. |
+| GET | `/api/auth/get-session` | Retrieve the current session. |
 
 ### Workspaces and members
 
@@ -547,7 +552,7 @@ Authentication and session endpoints will be provided by the Better Auth integra
 | POST | `/api/v1/workspaces` | Create a workspace. |
 | GET | `/api/v1/workspaces/:workspaceId` | Retrieve workspace details. |
 | PATCH | `/api/v1/workspaces/:workspaceId` | Update workspace metadata. |
-| GET | `/api/v1/workspaces/:workspaceId/members` | List members. |
+| GET | `/api/v1/workspaces/:workspaceId/members` | List workspace members. |
 | POST | `/api/v1/workspaces/:workspaceId/invites` | Create an invitation. |
 | POST | `/api/v1/invites/:token/accept` | Accept a valid invitation. |
 | PATCH | `/api/v1/workspaces/:workspaceId/members/:userId` | Change a member role. |
@@ -595,7 +600,7 @@ Document content updates will use the Hocuspocus WebSocket connection rather tha
 | POST | `/api/v1/documents/:documentId/threads` | Create a document comment thread. |
 | POST | `/api/v1/threads/:threadId/comments` | Add a comment or reply. |
 | PATCH | `/api/v1/threads/:threadId/resolve` | Resolve a comment thread. |
-| GET | `/api/v1/notifications` | List current user's notifications. |
+| GET | `/api/v1/notifications` | List the current user's notifications. |
 | PATCH | `/api/v1/notifications/:notificationId/read` | Mark a notification as read. |
 | GET | `/api/v1/workspaces/:workspaceId/activity` | Retrieve workspace activity. |
 
@@ -607,11 +612,11 @@ Document content updates will use the Hocuspocus WebSocket connection rather tha
 - Paginate potentially large collections.
 - Use transactions for related writes.
 - Verify resource membership and role on every protected operation.
-- Avoid trusting workspace, project or document IDs supplied by the client without verifying their relationships.
+- Never trust workspace, project or document IDs supplied by the client without verifying their relationships.
 
 ---
 
-## Real-time application events
+## Planned real-time application events
 
 Socket.IO is planned for application events that are not document CRDT updates.
 
@@ -634,13 +639,13 @@ The server must authorize membership before allowing a socket to join a room.
 | `notification:new` | A new notification is available. |
 | `activity:new` | A workspace activity event was recorded. |
 
-The Redis Socket.IO adapter is intended for cross-instance broadcast when multiple API instances are deployed. Redis is not the source of truth for task, comment or notification records; PostgreSQL is.
+The Redis Socket.IO adapter is intended for cross-instance broadcast when multiple API instances are deployed. Redis is not the source of truth for tasks, comments or notifications; PostgreSQL is.
 
 ---
 
-## Authorization and security
+## Security and authorization
 
-Security is a first-class requirement because workspaces contain private team data.
+Security is a first-class requirement because workspaces contain private team data. The rules below describe the planned production implementation; the current frontend demo does not yet enforce server-side identity or workspace permissions.
 
 ### Workspace roles
 
@@ -658,15 +663,13 @@ For every protected operation, the server must verify:
 1. The request has a valid authenticated session or collaboration credential.
 2. The user is an active member of the resource's workspace.
 3. The user's role permits the requested action.
-4. The target project, task or document actually belongs to that workspace.
+4. The target project, task or document belongs to that workspace.
 
 ### Collaboration connection security
 
-The planned collaboration flow is:
-
 1. The client requests authorization for a specific document.
 2. The server validates the user's session and workspace membership.
-3. The server issues a short-lived, document-scoped collaboration credential or validates the session through a secure server-side mechanism.
+3. The server issues or validates a short-lived, document-scoped collaboration credential.
 4. Hocuspocus verifies the credential during connection authentication.
 5. Viewer connections are read-only.
 6. Removed members and expired credentials are denied or disconnected.
@@ -681,7 +684,6 @@ The planned collaboration flow is:
 - Apply rate limits to authentication, invitation and mutation endpoints.
 - Avoid logging passwords, session cookies, bearer tokens or raw invitation tokens.
 - Keep PostgreSQL and Redis off the public network.
-- Review dependency updates and run security checks before release.
 
 ---
 
@@ -689,7 +691,7 @@ The planned collaboration flow is:
 
 ### Current frontend structure
 
-The active frontend lives in `apps/web`. The application shell and demo routes are organized around the Next.js App Router.
+The active frontend lives in `apps/web`. Feature routes and reusable UI components are organized around the Next.js App Router.
 
 ```text
 SyncSpace/
@@ -706,8 +708,8 @@ SyncSpace/
         │   │   │           ├── layout.tsx
         │   │   │           ├── page.tsx
         │   │   │           ├── projects/
-        │   │   │           ├── documents/
         │   │   │           ├── activity/
+        │   │   │           ├── documents/
         │   │   │           ├── members/
         │   │   │           └── settings/
         │   │   ├── design-preview/
@@ -717,6 +719,9 @@ SyncSpace/
         │   ├── components/
         │   │   ├── app-shell/
         │   │   └── theme-switcher.tsx
+        │   ├── features/
+        │   │   ├── members/
+        │   │   └── projects/
         │   └── providers/
         │       └── theme-provider.tsx
         └── package.json
@@ -724,14 +729,12 @@ SyncSpace/
 
 ### Target monorepo structure (planned)
 
-The repository is expected to evolve into a pnpm workspace as backend services are introduced.
-
 ```text
 SyncSpace/
 ├── apps/
 │   ├── web/                    # Next.js frontend
 │   ├── api/                    # Express REST API
-│   └── collaboration/           # Hocuspocus / Yjs WebSocket service
+│   └── collaboration/          # Hocuspocus / Yjs WebSocket service
 ├── packages/
 │   ├── db/                     # Prisma schema, migrations and client
 │   ├── auth/                   # Shared Better Auth configuration
@@ -748,8 +751,7 @@ SyncSpace/
 ├── .gitignore
 ├── package.json
 ├── pnpm-workspace.yaml
-├── pnpm-lock.yaml
-└── README.md
+└── pnpm-lock.yaml
 ```
 
 The target structure is a roadmap, not a claim that the API, collaboration app or shared packages already exist.
@@ -763,83 +765,96 @@ The target structure is a roadmap, not a claim that the API, collaboration app o
 - Node.js version supported by the installed Next.js release.
 - pnpm.
 - Git.
-- A browser with modern JavaScript support.
+- A modern browser.
 
 ### Run the current frontend
 
 From the repository root:
 
-```bash
+```powershell
 cd apps/web
 pnpm install
 pnpm dev
 ```
 
-Open the local application:
+Open:
 
 - Workspace demo: `http://localhost:3000/w/smart-campus-ai`
+- Projects: `http://localhost:3000/w/smart-campus-ai/projects`
+- Kanban board: `http://localhost:3000/w/smart-campus-ai/projects/syncspace/board`
+- Team members: `http://localhost:3000/w/smart-campus-ai/members`
 - Design preview: `http://localhost:3000/design-preview`
 
 Stop the development server with `Ctrl + C`.
 
 ### Current frontend scripts
 
-The exact scripts are defined in `apps/web/package.json`. The standard Next.js development command is:
+The current development command is:
 
-```bash
+```powershell
 pnpm dev
 ```
 
-Build and production-start scripts can be used once they are present in the app's package configuration:
-
-```bash
-pnpm build
-pnpm start
-```
+Use `pnpm run` inside `apps/web` to inspect the scripts available in the checked-out version. Build and production-start scripts should only be documented as available after they have been added and verified in `apps/web/package.json`.
 
 ---
 
-## Environment configuration
+## Local persistence
 
-The current frontend demo does not require database or backend credentials. The following variables are expected to be introduced as backend services are implemented.
+The current project and task demo uses browser `localStorage` so changes can survive refreshes in the same browser profile.
 
-Example template for future local development:
+This has important limitations:
 
-```dotenv
-# Web
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+- Data is local to the browser and origin.
+- `localhost:3000` and a LAN address such as `10.x.x.x:3000` have separate browser storage.
+- Data is not shared with another user, browser profile or device.
+- Clearing site data removes the locally stored demo state.
+- Local storage is not a substitute for server-side persistence, backups or authorization.
 
-# API
-API_PORT=4000
-API_BASE_URL=http://localhost:4000
-WEB_ORIGIN=http://localhost:3000
-
-# Authentication
-BETTER_AUTH_SECRET=replace-with-a-long-random-secret
-BETTER_AUTH_URL=http://localhost:4000
-
-# Database
-DATABASE_URL=postgresql://syncspace:syncspace@localhost:5432/syncspace
-
-# Redis
-REDIS_URL=redis://localhost:6379
-
-# Collaboration service
-COLLABORATION_PORT=1234
-COLLABORATION_URL=ws://localhost:1234
-```
-
-These are proposed variable names and local examples. They are not required by the current frontend-only application. Adjust the final names and URLs when the services are implemented.
-
-**Never commit a real `.env` file or credentials.** Commit an `.env.example` containing placeholders only.
+The planned PostgreSQL-backed API will replace this demo persistence when backend implementation begins.
 
 ---
 
-## Testing strategy
+## Responsive design
 
-Testing will expand as the backend and collaboration features are implemented.
+The interface is designed for desktop, tablet and mobile screens.
 
-### Planned unit tests
+| Viewport | Intended behavior |
+|---|---|
+| Large desktop | Full sidebar, dashboard panels and four-column Kanban board. |
+| Laptop | Full or compact sidebar and flexible content panels. |
+| Tablet | Collapsible navigation and reduced column density. |
+| Mobile | Navigation drawer, compact header, viewport-contained notifications and horizontally scrollable Kanban columns. |
+
+Responsive refinements include mobile theme switching, notification popover sizing, project card wrapping, task dialog sizing and touch-friendly task status controls. Manual checks have been performed by the project developer at common mobile/tablet/desktop widths; automated responsive regression tests are planned.
+
+---
+
+## Testing
+
+### Current verification
+
+The following frontend interactions have been manually verified in the local demo:
+
+- Create a project.
+- Search for a project.
+- Archive and restore a project.
+- Open a project overview.
+- Create a task.
+- Edit task priority and assignee.
+- Change a task due date.
+- Drag a task between Kanban columns.
+- Filter tasks by priority.
+- Refresh the browser and verify local demo changes persist.
+- Switch light and dark themes on mobile.
+- Open and use the notification popover on mobile.
+- Navigate the members directory.
+
+These are manual checks, not an automated test suite.
+
+### Planned automated tests
+
+**Unit tests**
 
 - Workspace role and permission checks.
 - Project and task validation.
@@ -848,7 +863,7 @@ Testing will expand as the backend and collaboration features are implemented.
 - Notification generation.
 - Document access rules.
 
-### Planned API integration tests
+**API integration tests**
 
 - Registration and authenticated sessions.
 - Workspace creation and membership.
@@ -858,43 +873,20 @@ Testing will expand as the backend and collaboration features are implemented.
 - Unauthorized and cross-workspace access attempts.
 - Database transaction failures.
 
-### Planned collaboration tests
+**Collaboration tests**
 
 - Two independent clients editing one document concurrently.
 - Concurrent inserts at the same position.
-- Reconnection after a temporary disconnect.
+- Reconnection after temporary disconnection.
 - A new collaborator joining an active document.
 - Persistence after collaboration-service restart.
-- Viewer attempting to modify a document.
+- Viewer attempts to modify a document.
 - Workspace member removal while a collaboration connection is active.
 - Concurrent updates surviving a page refresh.
 
-### Planned end-to-end flow
-
-1. User A registers and creates a workspace.
-2. User A invites User B.
-3. User B accepts the invitation.
-4. Both users open the same project.
-5. Both users edit the same document.
-6. User B creates or updates a task.
-7. User A sees the task update and related activity.
-
-### Initial quality targets
-
-These are targets to test under controlled staging conditions, not current benchmark results.
-
-| Measure | Initial target |
-|---|---|
-| Ordinary API reads/writes | p95 below 500 ms |
-| Document synchronization | p95 below 1 second |
-| Concurrent editor test | 10 connected clients |
-| Application event delivery | p95 below 1 second |
-| Persistence | Successful recovery after service restart following acknowledged persistence |
-| Authorization | Cross-workspace access attempts rejected |
-
 ---
 
-## Deployment strategy
+## Deployment direction
 
 The proposed deployment separates the Next.js frontend from persistent backend and WebSocket services.
 
@@ -906,77 +898,85 @@ The proposed deployment separates the Next.js frontend from persistent backend a
 | PostgreSQL | Managed PostgreSQL service with backups. |
 | Redis | Managed Redis or private container service. |
 
-### Production considerations
+Production considerations:
 
 - Use HTTPS for web/API traffic and WSS for collaboration.
 - Configure explicit allowed origins and secure cookies.
 - Keep database and Redis connections private.
 - Add health checks to API and collaboration services.
-- Run Prisma migrations through a controlled deployment step.
+- Run migrations through a controlled deployment step.
 - Configure backups and test restoration procedures.
 - Monitor API errors, WebSocket disconnects and persistence failures.
-- Confirm that the selected host supports persistent WebSocket connections; do not deploy Hocuspocus as a short-lived serverless function.
+- Do not deploy Hocuspocus as a short-lived serverless function.
+
+No public production deployment is claimed at this stage.
 
 ---
 
-## Development roadmap
+## Roadmap
 
-| Phase | Scope | Status |
+| Milestone | Scope | Status |
 |---|---|---|
-| 0 | Next.js foundation, Forest & Stone tokens, theme support | Complete |
-| 1 | Responsive application shell and workspace demo | Complete (frontend demo) |
-| 2 | Project directory, project details and Kanban task management | Next |
-| 3 | Express API, PostgreSQL, Prisma and workspace persistence | Planned |
-| 4 | Authentication, invitations and role-based access | Planned |
-| 5 | TipTap, Yjs, Hocuspocus and binary document persistence | Planned |
-| 6 | Comments, notifications and activity events | Planned |
-| 7 | Version history, test coverage and reliability hardening | Planned |
-| 8 | Dockerized deployment, documentation and public MVP release | Planned |
+| Phase 0 — Frontend foundation | Next.js setup, TypeScript, Tailwind v4, Forest & Stone tokens, theme support. | Complete |
+| Phase 1 — Application shell | Responsive sidebar, workspace switcher, top bar, navigation and dashboard shell. | Complete |
+| Phase 2 — Projects and tasks | Project directory, project overview, Kanban board, task operations and local demo persistence. | Working frontend milestone |
+| Phase 2 polish | Members directory, clickable project cards, responsive refinements, mobile theme/notification fixes and dark action colors. | Implemented in frontend |
+| Phase 3 — Collaborative documents | TipTap, Yjs, Hocuspocus, presence, cursors and binary persistence. | Planned |
+| Phase 4 — Backend and database | Express API, Better Auth, PostgreSQL, Prisma and server-side authorization. | Planned |
+| Phase 5 — Application real-time events | Socket.IO, Redis, comments, notifications and activity events. | Planned |
+| Phase 6 — Quality and deployment | Automated tests, Docker, production hosting, observability and documentation. | Planned |
 
-A phase is complete only when its acceptance tests pass; a finished-looking screen alone does not complete a backend milestone.
+### Next engineering milestone
+
+The next major capability is the collaborative document editor:
+
+1. Establish document metadata and document routes.
+2. Integrate TipTap as the rich-text editor.
+3. Create a Yjs document and provider lifecycle.
+4. Run Hocuspocus as the collaboration WebSocket service.
+5. Add document-scoped authentication and read-only access.
+6. Persist Yjs binary state and test concurrent editing/reconnection.
 
 ---
 
 ## Engineering principles
 
-- Prefer a modular monolith over premature microservices.
-- Keep business rules on the server.
-- Treat PostgreSQL as the source of truth for persisted application data.
-- Use Yjs for concurrent document state instead of implementing ad-hoc conflict resolution.
-- Keep document synchronization separate from general application events.
-- Validate inputs at system boundaries.
-- Enforce authorization for every protected resource.
-- Design empty, loading, error, offline and reconnecting states—not just success states.
-- Add observability and tests as each service is introduced.
-- Document architectural changes and keep this README aligned with the actual implementation.
+- Prefer a modular monolith until there is a measured reason to split services.
+- Keep document CRDT synchronization separate from application-level events.
+- Treat the database as the source of truth for shared business data.
+- Commit state changes before broadcasting application events.
+- Enforce authorization on the server, not only in the UI.
+- Keep user-facing messages simple and free of internal implementation details.
+- Preserve accessible contrast and keyboard navigation in both themes.
+- Measure performance and reliability rather than inventing benchmarks.
 
 ---
 
 ## Contributing
 
-SyncSpace is under active development. Before contributing:
+Contributions, ideas and constructive feedback are welcome.
 
-1. Check the current implementation status and roadmap.
-2. Create a focused branch for the change.
-3. Keep changes scoped to one feature or fix.
-4. Run the available lint, type-check and test scripts before opening a pull request.
-5. Never commit credentials, `.env` files, build output or local database files.
-6. Update documentation when an API, schema or architectural decision changes.
+For changes:
+
+1. Open an issue describing the problem or proposed improvement.
+2. Keep pull requests focused on one feature or fix.
+3. Include screenshots for meaningful UI changes.
+4. Include tests for new behavior when test infrastructure is available.
+5. Avoid committing credentials, `.env` files, local databases, build output or dependency folders.
 
 Suggested branch naming:
 
 ```text
-feat/project-kanban
-feat/yjs-collaboration
-fix/workspace-permissions
-docs/api-contract
+feat/project-task-filters
+fix/mobile-notification-layout
+docs/update-readme
 ```
 
 ---
 
 ## License
 
-No license has been added yet. Until a license is selected and committed, the repository should not be assumed to grant permissions for reuse, redistribution or modification.
+No open-source license has been selected for this repository yet. Until a license file is added, the source code is not granted an explicit open-source reuse license. Add a `LICENSE` file before presenting the project as MIT-licensed or otherwise open source.
 
 ---
 

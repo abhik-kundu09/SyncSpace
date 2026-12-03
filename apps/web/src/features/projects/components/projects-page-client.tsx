@@ -16,7 +16,7 @@ function makeProjectId(name: string) {
 }
 
 export function ProjectsPageClient({ workspaceSlug }: Props) {
-  const { data, setData, ready, storageStatus } = useDemoWorkspaceData();
+  const { data, setData, ready } = useDemoWorkspaceData();
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -61,7 +61,7 @@ export function ProjectsPageClient({ workspaceSlug }: Props) {
         title="Projects"
         description="Plan work, keep ownership clear and move engineering projects forward."
         actions={<button type="button" onClick={() => setDialogOpen(true)} disabled={!ready}
-          className="inline-flex h-10 items-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"><Plus size={16} /> New project</button>}
+          className="inline-flex h-10 items-center gap-2 rounded-control bg-action px-4 text-sm font-semibold text-action-foreground shadow-sm transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"><Plus size={16} /> New project</button>}
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
@@ -87,7 +87,7 @@ export function ProjectsPageClient({ workspaceSlug }: Props) {
           <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary-subtle text-primary"><FolderKanban size={22} /></span>
           <h2 className="mt-4 text-base font-semibold text-text-primary">{query ? "No matching projects" : showArchived ? "No archived projects" : "Your next project starts here"}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-secondary">{query ? "Try a different search term." : showArchived ? "Archived projects will appear here." : "Create a project to organize tasks, documentation and team progress."}</p>
-          {!query && !showArchived && <button type="button" onClick={() => setDialogOpen(true)} className="mt-5 inline-flex items-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"><Plus size={16} /> Create project</button>}
+          {!query && !showArchived && <button type="button" onClick={() => setDialogOpen(true)} className="mt-5 inline-flex items-center gap-2 rounded-control bg-action px-4 py-2.5 text-sm font-semibold text-action-foreground hover:bg-action-hover"><Plus size={16} /> Create project</button>}
         </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -121,12 +121,6 @@ export function ProjectsPageClient({ workspaceSlug }: Props) {
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <p className="text-text-muted">Demo data is stored locally in this browser. It is not shared between users yet.</p>
-        <span aria-live="polite" className={storageStatus === "unavailable" ? "font-medium text-danger-fg" : "text-text-muted"}>
-          {!ready ? "Loading local data…" : storageStatus === "saved" ? "Saved on this device" : "Local saving unavailable"}
-        </span>
-      </div>
       <ProjectDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onCreate={createProject} />
     </div>
   );

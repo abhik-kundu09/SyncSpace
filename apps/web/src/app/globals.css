@@ -31,6 +31,13 @@
   --ss-primary-hover: #18594f;
   --ss-primary-active: #124a43;
   --ss-primary-subtle: #e5f1ed;
+
+  /* Filled primary actions — separate from the brighter brand accent. */
+  --ss-action-bg: #1e6b62;
+  --ss-action-hover: #18594f;
+  --ss-action-active: #124a43;
+  --ss-action-fg: #ffffff;
+
   --ss-copper: #c47c55;
   --ss-focus-ring: rgb(30 107 98 / 24%);
 
@@ -87,6 +94,13 @@
   --ss-primary-hover: #8ac9bc;
   --ss-primary-active: #5fa394;
   --ss-primary-subtle: #1d3832;
+
+  /* Softer forest-green buttons in dark mode; avoid bright mint fills. */
+  --ss-action-bg: #385f55;
+  --ss-action-hover: #42695f;
+  --ss-action-active: #2d5149;
+  --ss-action-fg: #f1f5f2;
+
   --ss-copper: #d99a75;
   --ss-focus-ring: rgb(117 184 170 / 28%);
 
@@ -131,6 +145,10 @@
   --color-primary-hover: var(--ss-primary-hover);
   --color-primary-active: var(--ss-primary-active);
   --color-primary-subtle: var(--ss-primary-subtle);
+  --color-action: var(--ss-action-bg);
+  --color-action-hover: var(--ss-action-hover);
+  --color-action-active: var(--ss-action-active);
+  --color-action-foreground: var(--ss-action-fg);
   --color-copper: var(--ss-copper);
   --color-success-bg: var(--ss-success-bg);
   --color-success-fg: var(--ss-success-fg);

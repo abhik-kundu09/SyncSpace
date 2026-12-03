@@ -25,3 +25,6 @@ test-results/
 Thumbs.db
 
 apps/web-foundation-backup/
+
+# Temporary backup files
+*.bak

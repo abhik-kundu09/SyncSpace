@@ -32,7 +32,7 @@ export function ProjectOverviewClient({ workspaceSlug, projectId }: Props) {
           <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-[28px]">{project.name}</h1><span className="rounded-full bg-success-bg px-2.5 py-1 text-[11px] font-medium text-success-fg">{project.status === "ACTIVE" ? "Active" : "Archived"}</span></div>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">{project.description || "No project description yet."}</p>
         </div>
-        <Link href={`/w/${workspaceSlug}/projects/${projectId}/board`} className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-control bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover sm:w-auto"><Columns3 size={16} /> Open task board <ArrowUpRight size={15} /></Link>
+        <Link href={`/w/${workspaceSlug}/projects/${projectId}/board`} className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-control bg-action px-4 text-sm font-semibold text-action-foreground hover:bg-action-hover sm:w-auto"><Columns3 size={16} /> Open task board <ArrowUpRight size={15} /></Link>
       </div>
 
       <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -61,7 +61,6 @@ export function ProjectOverviewClient({ workspaceSlug, projectId }: Props) {
         <div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-text-primary">Recently updated tasks</h2><Link href={`/w/${workspaceSlug}/projects/${projectId}/board`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">Open task board <ArrowUpRight size={13} /></Link></div>
         {recent.length ? <div className="mt-3 divide-y divide-border">{recent.map((task) => { const person = getAssignee(task.assigneeId); const status = TASK_STATUSES.find((item) => item.value === task.status); return <div key={task.id} className="flex flex-wrap items-center gap-3 py-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-text-primary">{task.title}</p><p className="mt-1 text-xs text-text-muted">{person ? person.name : "Unassigned"}</p></div><span className="rounded-full bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-text-secondary">{status?.label}</span></div>; })}</div> : <p className="py-8 text-center text-sm text-text-muted">No tasks in this project yet.</p>}
       </section>
-      <p className="mt-5 text-xs text-text-muted">Demo project data is stored in this browser. Shared team persistence will be added with the backend milestone.</p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,7 +9,6 @@ import {
   Bell,
   Check,
   ChevronDown,
-  CircleHelp,
   FileText,
   FolderKanban,
   LayoutDashboard,
@@ -18,9 +18,12 @@ import {
   Settings,
   Users,
   X,
+  Moon,
+  Sun,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { useTheme } from "next-themes";
 
 type AppShellProps = { children: ReactNode };
 type NavItem = { label: string; href: string; icon: LucideIcon };
@@ -80,8 +83,6 @@ function WorkspaceSwitcher({ slug, onNavigate }: { slug: string; onNavigate?: ()
                 {workspace.slug === current.slug && <Check size={15} className="text-primary" />}
               </Link>
             ))}
-            <div className="my-2 border-t border-border" />
-            <p className="px-2 py-1 text-xs text-text-muted">Workspace switching is using demo workspaces for now.</p>
           </div>
         </>
       )}
@@ -131,9 +132,6 @@ function SidebarContent({ slug, onNavigate }: { slug: string; onNavigate?: () =>
         <Link href={`${base}/settings`} onClick={onNavigate} className="flex items-center gap-3 rounded-control px-3 py-2.5 text-sm text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary">
           <Settings size={17} /> Settings
         </Link>
-        <a href="mailto:support@syncspace.example" className="flex items-center gap-3 rounded-control px-3 py-2.5 text-sm text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary">
-          <CircleHelp size={17} /> Help & feedback
-        </a>
         <div className="mt-4 border-t border-border pt-4">
           <div className="flex items-center gap-3 rounded-card bg-surface-subtle/70 p-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#DDE9E3] text-xs font-semibold text-[#28594D]">AK</span>
@@ -149,53 +147,110 @@ function SidebarContent({ slug, onNavigate }: { slug: string; onNavigate?: () =>
   );
 }
 
+function MobileThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
+
+  const isDark = mounted && resolvedTheme === "dark";
+  const nextTheme = isDark ? "light" : "dark";
+  const Icon = isDark ? Sun : Moon;
+
+  return (
+    <button
+      type="button"
+      aria-label={mounted ? `Switch to ${nextTheme} theme` : "Change color theme"}
+      title={mounted ? `Switch to ${nextTheme} theme` : "Change color theme"}
+      onClick={() => setTheme(nextTheme)}
+      className="flex size-8 shrink-0 items-center justify-center rounded-control text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:size-9 sm:hidden"
+    >
+      {mounted ? <Icon size={18} strokeWidth={1.8} /> : <span aria-hidden="true" className="size-[18px]" />}
+    </button>
+  );
+}
+
 function NotificationMenu() {
   const [open, setOpen] = useState(false);
   const [read, setRead] = useState(false);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setPortalTarget(document.body);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
+
   return (
-    <div className="relative">
+    <>
       <button
         type="button"
         aria-label="Notifications"
         aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={() => setOpen((value) => !value)}
-        className="relative flex size-9 items-center justify-center rounded-control text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary"
+        className="relative flex size-8 shrink-0 items-center justify-center rounded-control text-text-secondary transition hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:size-9"
       >
         <Bell size={18} />
         {!read && <span className="absolute right-2 top-2 size-1.5 rounded-full bg-primary ring-2 ring-surface" />}
       </button>
-      {open && (
+
+      {open && portalTarget && createPortal(
         <>
-          <button aria-label="Close notifications" className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-[calc(100%+12px)] z-40 w-[min(360px,calc(100vw-32px))] rounded-card border border-border bg-surface p-4 shadow-popover">
-            <div className="flex items-center justify-between gap-3">
-              <div>
+          <button
+            type="button"
+            aria-label="Close notifications"
+            className="fixed inset-0 z-[60] cursor-default bg-black/10"
+            onClick={() => setOpen(false)}
+          />
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Notifications"
+            className="fixed left-3 right-3 top-16 z-[61] mx-auto max-h-[min(72dvh,560px)] w-auto max-w-[420px] overflow-y-auto overscroll-contain rounded-card border border-border bg-surface p-3 shadow-popover sm:left-auto sm:right-6 sm:top-20 sm:mx-0 sm:w-[360px] sm:p-4"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+              <div className="min-w-0 flex-1">
                 <h2 className="text-sm font-semibold text-text-primary">Notifications</h2>
                 <p className="mt-0.5 text-xs text-text-muted">Your latest workspace updates</p>
               </div>
-              <button type="button" onClick={() => setRead(true)} className="text-xs font-medium text-primary hover:underline">Mark all read</button>
+              <button
+                type="button"
+                onClick={() => setRead(true)}
+                className="shrink-0 rounded-md px-1 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              >
+                Mark all read
+              </button>
             </div>
-            <div className="mt-4 space-y-3">
-              <div className={`flex gap-3 rounded-control p-2 ${read ? "" : "bg-primary-subtle/70"}`}>
+
+            <div className="mt-3 space-y-2.5">
+              <div className={`flex min-w-0 gap-3 rounded-control p-2.5 ${read ? "" : "bg-primary-subtle/70"}`}>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#E6EEF8] text-[10px] font-semibold text-[#35658C]">SK</span>
-                <div className="min-w-0">
-                  <p className="text-sm leading-5 text-text-primary"><span className="font-semibold">Sarah</span> mentioned you in <span className="font-medium">System Architecture</span>.</p>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-sm leading-5 text-text-primary"><span className="font-semibold">Sarah</span> mentioned you in <span className="font-medium">System Architecture</span>.</p>
                   <p className="mt-1 text-xs text-text-muted">12 minutes ago</p>
                 </div>
               </div>
-              <div className="flex gap-3 rounded-control p-2">
+              <div className="flex min-w-0 gap-3 rounded-control p-2.5">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#F5EBDD] text-[10px] font-semibold text-[#8A5A16]">JM</span>
-                <div className="min-w-0">
-                  <p className="text-sm leading-5 text-text-primary"><span className="font-semibold">Jordan</span> moved <span className="font-medium">API integration</span> to review.</p>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-sm leading-5 text-text-primary"><span className="font-semibold">Jordan</span> moved <span className="font-medium">API integration</span> to review.</p>
                   <p className="mt-1 text-xs text-text-muted">38 minutes ago</p>
                 </div>
               </div>
             </div>
-            <p className="mt-3 border-t border-border pt-3 text-center text-xs text-text-muted">Demo notifications · backend not connected</p>
-          </div>
-        </>
+          </section>
+        </>,
+        portalTarget
       )}
-    </div>
+    </>
   );
 }
 
@@ -203,9 +258,9 @@ function ProfileMenu({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
-      <button type="button" aria-label="Open profile menu" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="flex items-center gap-2 rounded-full p-1 pr-2 transition hover:bg-surface-subtle">
+      <button type="button" aria-label="Open profile menu" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="flex shrink-0 items-center gap-1 rounded-full p-0.5 transition hover:bg-surface-subtle sm:gap-2 sm:p-1 sm:pr-2">
         <span className="flex size-8 items-center justify-center rounded-full bg-[#DDE9E3] text-[11px] font-semibold text-[#28594D]">AK</span>
-        <ChevronDown size={14} className="text-text-muted" />
+        <ChevronDown size={14} className="hidden text-text-muted sm:block" />
       </button>
       {open && (
         <>
@@ -213,13 +268,12 @@ function ProfileMenu({ slug }: { slug: string }) {
           <div className="absolute right-0 top-[calc(100%+10px)] z-40 w-56 rounded-card border border-border bg-surface p-2 shadow-popover">
             <div className="px-2 py-2">
               <p className="text-sm font-semibold text-text-primary">Alex Kumar</p>
-              <p className="text-xs text-text-muted">alex@example.com · Demo account</p>
+              <p className="text-xs text-text-muted">alex@example.com</p>
             </div>
             <div className="my-1 border-t border-border" />
             <Link href={`/w/${slug}/settings`} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-control px-2 py-2 text-sm text-text-secondary hover:bg-surface-subtle hover:text-text-primary">
               <Settings size={15} /> Workspace settings
             </Link>
-            <p className="px-2 pb-1 pt-2 text-[11px] text-text-muted">Authentication will be connected in a later milestone.</p>
           </div>
         </>
       )}
@@ -266,7 +320,6 @@ function SearchPalette({ slug, open, onClose }: { slug: string; open: boolean; o
             </Link>
           )) : <p className="px-3 py-6 text-center text-sm text-text-muted">No matching pages.</p>}
         </div>
-        <div className="border-t border-border px-4 py-2.5 text-[11px] text-text-muted">Search is currently limited to workspace navigation.</div>
       </div>
     </div>
   );
@@ -291,33 +344,33 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="min-h-screen min-w-0 overflow-x-clip bg-canvas text-text-primary">
-      <header className="sticky top-0 z-40 flex h-16 min-w-0 items-center justify-between gap-2 border-b border-border bg-surface/95 px-3 backdrop-blur sm:gap-3 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <button type="button" aria-label="Open navigation" onClick={() => setMobileOpen(true)} className="flex size-9 items-center justify-center rounded-control text-text-secondary hover:bg-surface-subtle lg:hidden">
+      <header className="sticky top-0 z-40 flex h-14 min-w-0 items-center justify-between gap-1.5 border-b border-border bg-surface px-2.5 sm:h-16 sm:gap-3 sm:px-6 lg:px-8">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <button type="button" aria-label="Open menu" onClick={() => setMobileOpen(true)} className="flex size-8 shrink-0 items-center justify-center rounded-control text-text-secondary transition hover:bg-surface-subtle sm:size-9 lg:hidden">
             <Menu size={19} />
           </button>
-          <Link href={`/w/${slug}`} className="flex min-w-0 items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm"><Layers3 size={19} strokeWidth={1.9} /></span>
-            <span className="min-w-0">
-              <span className="block text-[15px] font-semibold tracking-tight text-text-primary">SyncSpace</span>
-              <span className="hidden text-[11px] text-text-muted sm:block">Work together. Stay in sync.</span>
+          <Link href={`/w/${slug}`} className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-white sm:size-9"><Layers3 size={19} strokeWidth={1.9} /></span>
+            <span className="shrink-0">
+              <span className="block whitespace-nowrap text-[15px] font-semibold tracking-tight text-text-primary">SyncSpace</span>
+              <span className="hidden text-[11px] text-text-muted lg:block">Work together. Stay in sync.</span>
             </span>
           </Link>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <button type="button" onClick={() => setSearchOpen(true)} className="hidden h-9 w-48 items-center gap-2 rounded-control border border-border bg-surface-subtle/70 px-3 text-left text-xs text-text-muted transition hover:bg-surface-subtle md:flex lg:w-60">
-            <Search size={15} /> <span className="flex-1">Search anything…</span><kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px]">Ctrl K</kbd>
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
+          <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search workspace" className="hidden h-9 w-48 items-center gap-2 rounded-control border border-border bg-surface-subtle/70 px-3 text-left text-xs text-text-muted transition hover:bg-surface-subtle md:flex lg:w-60">
+            <Search size={15} /> <span className="min-w-0 flex-1 truncate">Search workspace</span><kbd className="shrink-0 rounded border border-border bg-surface px-1.5 py-0.5 text-[10px]">Ctrl K</kbd>
           </button>
-          <button type="button" aria-label="Search" onClick={() => setSearchOpen(true)} className="flex size-9 items-center justify-center rounded-control text-text-secondary hover:bg-surface-subtle md:hidden"><Search size={18} /></button>
           <NotificationMenu />
+          <MobileThemeToggle />
           <div className="hidden h-6 border-l border-border sm:block" />
           <div className="hidden sm:block"><ThemeSwitcher /></div>
           <ProfileMenu slug={slug} />
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full min-w-0 max-w-[1680px]">
+      <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full min-w-0 max-w-[1680px] sm:min-h-[calc(100vh-4rem)]">
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[248px] shrink-0 border-r border-border bg-surface px-5 py-6 lg:block">
           <SidebarContent slug={slug} />
         </aside>
