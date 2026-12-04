@@ -31,3 +31,29 @@ apps/web-foundation-backup/
 
 # Local collaboration data
 apps/collaboration/data/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Dependencies and build output
+node_modules/
+.next/
+.turbo/
+.vercel/
+dist/
+build/
+coverage/
+
+# Local collaboration and database data
+apps/collaboration/data/
+*.db
+*.sqlite
+
+# Temporary files
+*.bak
+*.log
+.DS_Store
+Thumbs.db

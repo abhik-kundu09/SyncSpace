@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
   Bell,
@@ -13,6 +13,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   Layers3,
+  LogOut,
   Menu,
   Search,
   Settings,
@@ -24,15 +25,20 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useTheme } from "next-themes";
+import { API_BASE_URL, authClient } from "@/lib/auth-client";
 
 type AppShellProps = { children: ReactNode };
 type NavItem = { label: string; href: string; icon: LucideIcon };
 
-const workspaces = [
-  { name: "Smart Campus AI", slug: "smart-campus-ai", initials: "SC", detail: "Engineering workspace" },
-  { name: "SyncSpace Sandbox", slug: "syncspace-sandbox", initials: "SS", detail: "Product experiments" },
-  { name: "Open Source Portal", slug: "open-source-portal", initials: "OS", detail: "Contributor team" },
-];
+type WorkspaceItem = { name: string; slug: string; initials: string; detail: string };
+
+type WorkspaceListPayload = {
+  data?: { workspaces?: Array<{ name: string; slug: string; role: string; memberCount: number }> };
+};
+
+function initialsFor(value: string) {
+  return value.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "SS";
+}
 
 function getWorkspaceSlug(pathname: string) {
   const segments = pathname.split("/").filter(Boolean);
@@ -41,7 +47,30 @@ function getWorkspaceSlug(pathname: string) {
 
 function WorkspaceSwitcher({ slug, onNavigate }: { slug: string; onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
-  const current = workspaces.find((workspace) => workspace.slug === slug) ?? workspaces[0];
+  const [workspaces, setWorkspaces] = useState<WorkspaceItem[]>([]);
+  const current = workspaces.find((workspace) => workspace.slug === slug) ?? {
+    name: slug.replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()),
+    slug,
+    initials: initialsFor(slug),
+    detail: "Workspace",
+  };
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE_URL}/api/v1/workspaces`, { credentials: "include", cache: "no-store" })
+      .then(async (response) => response.ok ? await response.json() as WorkspaceListPayload : null)
+      .then((payload) => {
+        if (!active || !payload?.data?.workspaces) return;
+        setWorkspaces(payload.data.workspaces.map((workspace) => ({
+          name: workspace.name,
+          slug: workspace.slug,
+          initials: initialsFor(workspace.name),
+          detail: `${workspace.memberCount} ${workspace.memberCount === 1 ? "member" : "members"}`,
+        })));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   return (
     <div className="relative">
@@ -83,6 +112,10 @@ function WorkspaceSwitcher({ slug, onNavigate }: { slug: string; onNavigate?: ()
                 {workspace.slug === current.slug && <Check size={15} className="text-primary" />}
               </Link>
             ))}
+            <div className="my-2 border-t border-border" />
+            <Link href="/onboarding" role="menuitem" onClick={() => { setOpen(false); onNavigate?.(); }} className="flex items-center gap-2 rounded-control px-2 py-2 text-xs font-medium text-primary hover:bg-primary-subtle">
+              Create a workspace
+            </Link>
           </div>
         </>
       )}
@@ -92,6 +125,9 @@ function WorkspaceSwitcher({ slug, onNavigate }: { slug: string; onNavigate?: ()
 
 function SidebarContent({ slug, onNavigate }: { slug: string; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { data: session } = authClient.useSession();
+  const displayName = session?.user.name || "SyncSpace member";
+  const initials = initialsFor(displayName);
   const base = `/w/${slug}`;
   const items: NavItem[] = [
     { label: "Overview", href: base, icon: LayoutDashboard },
@@ -134,12 +170,11 @@ function SidebarContent({ slug, onNavigate }: { slug: string; onNavigate?: () =>
         </Link>
         <div className="mt-4 border-t border-border pt-4">
           <div className="flex items-center gap-3 rounded-card bg-surface-subtle/70 p-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#DDE9E3] text-xs font-semibold text-[#28594D]">AK</span>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#DDE9E3] text-xs font-semibold text-[#28594D]">{initials}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-text-primary">Alex Kumar</span>
-              <span className="block truncate text-xs text-text-muted">Workspace member</span>
+              <span className="block truncate text-sm font-semibold text-text-primary">{displayName}</span>
+              <span className="block truncate text-xs text-text-muted">{session?.user.email || "Signed in"}</span>
             </span>
-            <span className="size-2 rounded-full bg-[#3C9A70]" title="Online" />
           </div>
         </div>
       </div>
@@ -256,24 +291,40 @@ function NotificationMenu() {
 
 function ProfileMenu({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const displayName = session?.user.name || "SyncSpace member";
+  const email = session?.user.email || "";
+  const initials = initialsFor(displayName);
+
+  async function handleSignOut() {
+    await authClient.signOut();
+    setOpen(false);
+    router.replace("/login");
+    router.refresh();
+  }
+
   return (
     <div className="relative">
       <button type="button" aria-label="Open profile menu" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="flex shrink-0 items-center gap-1 rounded-full p-0.5 transition hover:bg-surface-subtle sm:gap-2 sm:p-1 sm:pr-2">
-        <span className="flex size-8 items-center justify-center rounded-full bg-[#DDE9E3] text-[11px] font-semibold text-[#28594D]">AK</span>
+        <span className="flex size-8 items-center justify-center rounded-full bg-[#DDE9E3] text-[11px] font-semibold text-[#28594D]">{initials}</span>
         <ChevronDown size={14} className="hidden text-text-muted sm:block" />
       </button>
       {open && (
         <>
           <button aria-label="Close profile menu" className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-[calc(100%+10px)] z-40 w-56 rounded-card border border-border bg-surface p-2 shadow-popover">
+          <div className="absolute right-0 top-[calc(100%+10px)] z-40 w-60 rounded-card border border-border bg-surface p-2 shadow-popover">
             <div className="px-2 py-2">
-              <p className="text-sm font-semibold text-text-primary">Alex Kumar</p>
-              <p className="text-xs text-text-muted">alex@example.com</p>
+              <p className="truncate text-sm font-semibold text-text-primary">{displayName}</p>
+              <p className="truncate text-xs text-text-muted">{email}</p>
             </div>
             <div className="my-1 border-t border-border" />
             <Link href={`/w/${slug}/settings`} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-control px-2 py-2 text-sm text-text-secondary hover:bg-surface-subtle hover:text-text-primary">
               <Settings size={15} /> Workspace settings
             </Link>
+            <button type="button" onClick={handleSignOut} className="flex w-full items-center gap-2 rounded-control px-2 py-2 text-left text-sm text-danger-fg hover:bg-danger-bg">
+              <LogOut size={15} /> Sign out
+            </button>
           </div>
         </>
       )}
