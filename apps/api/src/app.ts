@@ -11,6 +11,7 @@ import { notFound } from "./middleware/not-found.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { sessionRouter } from "./routes/session.routes.js";
 import { workspacesRouter } from "./routes/workspaces.routes.js";
+import { projectsRouter } from "./routes/projects.routes.js";
 
 export const app: Express = express();
 
@@ -49,7 +50,7 @@ app.use((request, response, next) => {
 // Express 5 uses the named wildcard syntax `*splat`.
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: false, limit: "1mb" }));
 
 const apiLimiter = rateLimit({
@@ -69,5 +70,6 @@ app.use("/api/v1", apiLimiter);
 app.use("/api/v1", healthRouter);
 app.use("/api/v1", sessionRouter);
 app.use("/api/v1", workspacesRouter);
+app.use("/api/v1", projectsRouter);
 app.use(notFound);
 app.use(errorHandler);

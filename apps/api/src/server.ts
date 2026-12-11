@@ -10,8 +10,8 @@ let isShuttingDown = false;
 server.listen(env.PORT, "127.0.0.1", () => {
   console.info(`SyncSpace API listening on http://127.0.0.1:${env.PORT}`);
   console.info(`Allowed web origins: ${env.webOrigins.join(", ")}`);
-  console.info("Phase 4B mode: Better Auth and workspace APIs are enabled.");
-  console.info("Projects, tasks and document metadata remain on the frontend demo store until Phase 4C.");
+  console.info("Phase 4C1 mode: Better Auth, workspace, project and task APIs are enabled.");
+  console.info("Document metadata migration is scheduled for Phase 4C2; Yjs still uses local development persistence.");
 });
 
 async function shutdown(signal: string) {

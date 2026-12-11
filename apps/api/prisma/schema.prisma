@@ -76,6 +76,7 @@ model User {
   notifications         Notification[]        @relation("NotificationRecipient")
   triggeredNotifications Notification[]       @relation("NotificationActor")
   activityEvents        ActivityEvent[]
+  workspaceDataImports  WorkspaceDataMigration[] @relation("WorkspaceDataMigrationImporter")
 
   @@index([createdAt])
   @@map("users")
@@ -146,6 +147,7 @@ model Workspace {
   projects    Project[]
   activities  ActivityEvent[]
   notifications Notification[]
+  dataMigrations WorkspaceDataMigration[]
 
   @@index([ownerId])
   @@index([createdAt])
@@ -360,4 +362,23 @@ model ActivityEvent {
   @@index([entityType, entityId, createdAt])
   @@index([actorId, createdAt])
   @@map("activity_events")
+}
+
+// Idempotency record for one-time import of browser-local project/task data.
+model WorkspaceDataMigration {
+  id                String   @id @default(cuid())
+  workspaceId       String
+  sourceKey          String   @db.VarChar(64)
+  importedById       String
+  projectsImported   Int      @default(0)
+  tasksImported      Int      @default(0)
+  unassignedTasks    Int      @default(0)
+  importedAt         DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  importedBy User     @relation("WorkspaceDataMigrationImporter", fields: [importedById], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, sourceKey])
+  @@index([importedById, importedAt])
+  @@map("workspace_data_migrations")
 }
